@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prova Online — Análise de Sistemas</title>
+  <style>
+    :root {
+      --cor-primaria: #0f3d66;
+      --cor-primaria-hover: #0a2d4d;
+      --cor-destaque: #1769aa;
+      --cor-fundo: #f3f6fa;
+      --cor-superficie: #ffffff;
+      --cor-borda: #cbd5e1;
+      --cor-texto: #0f172a;
+      --cor-texto-sec: #475569;
+      --cor-sucesso: #15803d;
+      --cor-sucesso-bg: #f0fdf4;
+      --cor-erro: #b91c1c;
+      --cor-erro-bg: #fef2f2;
+      --cor-alerta: #b45309;
+      --cor-alerta-bg: #fffbeb;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      line-height: 1.55;
+    }
+
+    .topo {
+      position: sticky;
+      top: 0;
+      background: var(--cor-superficie);
+      border-bottom: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      padding: 0.85rem 1.25rem;
+      z-index: 100;
+    }
+
+    .topo-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .topo-titulo {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .topo-disciplina {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--cor-destaque);
+    }
+
+    .topo h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--cor-primaria);
+    }
+
+    .topo-metricas {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .progresso-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 140px;
+    }
+
+    .progresso-texto {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--cor-texto-sec);
+    }
+
+    progress {
+      width: 100%;
+      height: 8px;
+      accent-color: var(--cor-destaque);
+    }
+
+    #cronometro {
+      font-size: 1.125rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      background: #eff6ff;
+      color: var(--cor-primaria);
+      border: 1px solid #bfdbfe;
+    }
+
+    #cronometro.urgente {
+      background: var(--cor-erro-bg);
+      color: var(--cor-erro);
+      border-color: #fca5a5;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1rem;
+    }
+
+    .aluno {
+      background: var(--cor-superficie);
+      border: 1px solid #e2e8f0;
+      padding: 0.95rem 1.2rem;
+      border-radius: 10px;
+      margin-block-end: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+      font-size: 0.9375rem;
+    }
+
+    .aviso {
+      background: var(--cor-alerta-bg);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      padding: 0.85rem 1.1rem;
+      border-radius: 8px;
+      margin-block-end: 1.25rem;
+      font-size: 0.92rem;
+    }
+
+    .navegador-questoes {
+      background: var(--cor-superficie);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-block-end: 1.5rem;
+    }
+
+    .navegador-titulo {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--cor-texto-sec);
+      margin: 0 0 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .chips-questoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .chip-q {
+      min-width: 38px;
+      min-height: 38px;
+      padding: 0.25rem 0.5rem;
+      border-radius: 7px;
+      border: 1.5px solid var(--cor-borda);
+      background: #ffffff;
+      color: var(--cor-texto);
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-q.respondida {
+      background: var(--cor-sucesso-bg);
+      border-color: #86efac;
+      color: var(--cor-sucesso);
+    }
+
+    .chip-q.erro {
+      background: var(--cor-erro-bg);
+      border-color: #fca5a5;
+      color: var(--cor-erro);
+    }
+
+    .chip-q:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--cor-destaque);
+      outline-offset: 2px;
+    }
+
+    .questao {
+      background: var(--cor-superficie);
+      border: 1px solid #e2e8f0;
+      padding: clamp(1.15rem, 2.5vw, 1.75rem);
+      margin-block-end: 1.25rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      scroll-margin-top: 96px;
+    }
+
+    .questao fieldset {
+      border: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    .questao legend {
+      font-size: 1.075rem;
+      font-weight: 700;
+      color: var(--cor-primaria);
+      margin-block-end: 0.65rem;
+      padding: 0;
+    }
+
+    .enunciado {
+      margin: 0 0 1rem;
+      white-space: pre-line;
+    }
+
+    .codigo {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 1rem 1.15rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      margin: 0 0 1rem;
+    }
+
+    .alternativa {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.85rem 1rem;
+      margin: 0.55rem 0;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .alternativa:hover {
+      background: #f8fafc;
+      border-color: var(--cor-destaque);
+    }
+
+    .alternativa:has(input:checked) {
+      background: #eff6ff;
+      border-color: var(--cor-destaque);
+    }
+
+    .alternativa input[type="radio"] {
+      width: 1.2rem;
+      height: 1.2rem;
+      margin: 0.15rem 0 0;
+      flex-shrink: 0;
+      accent-color: var(--cor-primaria);
+      cursor: pointer;
+    }
+
+    .alternativa-texto {
+      flex: 1;
+      white-space: pre-line;
+    }
+
+    .status-resposta {
+      font-size: 0.825rem;
+      margin-block-start: 0.7rem;
+      min-height: 1.25rem;
+      color: var(--cor-texto-sec);
+      font-weight: 500;
+    }
+
+    .status-resposta.salva {
+      color: var(--cor-sucesso);
+    }
+
+    .status-resposta.erro {
+      color: var(--cor-erro);
+    }
+
+    .banner-erro-global {
+      display: none;
+      background: var(--cor-erro-bg);
+      border: 1px solid #fca5a5;
+      color: var(--cor-erro);
+      padding: 0.9rem 1.1rem;
+      border-radius: 8px;
+      margin-block-end: 1rem;
+      font-size: 0.9375rem;
+    }
+
+    .banner-erro-global.visivel {
+      display: block;
+    }
+
+    #btnEnviar {
+      width: 100%;
+      min-height: 54px;
+      padding: 0.9rem 1.25rem;
+      margin: 0.75rem 0 2.5rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--cor-primaria);
+      color: #ffffff;
+      font: inherit;
+      font-size: 1.075rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #btnEnviar:hover:not(:disabled) {
+      background: var(--cor-primaria-hover);
+    }
+
+    #btnEnviar:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    #mensagem {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      font-size: 1.05rem;
+      color: var(--cor-texto-sec);
+    }
+
+    /* Modal nativo de confirmação */
+    dialog {
+      border: none;
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-width: 460px;
+      width: calc(100% - 2rem);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+      color: var(--cor-texto);
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    dialog h1 {
+      margin: 0 0 0.65rem;
+      font-size: 1.25rem;
+      color: var(--cor-primaria);
+    }
+
+    dialog p {
+      margin: 0 0 1rem;
+      color: var(--cor-texto-sec);
+    }
+
+    .modal-alerta {
+      background: var(--cor-alerta-bg);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      padding: 0.75rem 0.9rem;
+      border-radius: 7px;
+      margin-block-end: 1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .modal-acoes {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-block-start: 1.25rem;
+    }
+
+    .btn-secundario {
+      min-height: 44px;
+      padding: 0.6rem 1.1rem;
+      border-radius: 7px;
+      border: 1.5px solid var(--cor-borda);
+      background: #ffffff;
+      color: var(--cor-texto);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-confirmar {
+      min-height: 44px;
+      padding: 0.6rem 1.15rem;
+      border-radius: 7px;
+      border: none;
+      background: var(--cor-primaria);
+      color: #ffffff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tela-final {
+      max-width: 600px;
+      margin: 5rem auto;
+      padding: 2.5rem 2rem;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+
+    .tela-final h1 {
+      margin: 0 0 0.75rem;
+      color: var(--cor-primaria);
+    }
+
+    .tela-final p {
+      color: var(--cor-texto-sec);
+      margin: 0.5rem 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topo">
+    <div class="topo-inner">
+      <div class="topo-titulo">
+        <span class="topo-disciplina" id="topoDisciplina">Análise de Sistemas</span>
+        <h1 id="titulo">Carregando avaliação...</h1>
+      </div>
+
+      <div class="topo-metricas">
+        <div class="progresso-box">
+          <span class="progresso-texto" id="textoProgresso">0 de 0 respondidas</span>
+          <progress id="barraProgresso" value="0" max="1"></progress>
+        </div>
+        <div id="cronometro" aria-label="Tempo restante">--:--:--</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="aluno" id="dadosAluno"></div>
+
+    <div class="aviso">
+      Leia atentamente todas as questões. A avaliação permite apenas uma tentativa e suas respostas são salvas automaticamente a cada marcação.
+    </div>
+
+    <div id="erroGlobal" class="banner-erro-global" role="alert"></div>
+
+    <nav id="navegador" class="navegador-questoes" aria-label="Navegação rápida das questões" style="display:none;">
+      <p class="navegador-titulo">Mapa das questões</p>
+      <div id="chipsQuestoes" class="chips-questoes"></div>
+    </nav>
+
+    <div id="questoes">
+      <div id="mensagem">Preparando sua prova...</div>
+    </div>
+
+    <button type="button" id="btnEnviar" style="display:none;">
+      Finalizar e enviar prova
+    </button>
+  </main>
+
+  <dialog id="modalFinalizar" aria-labelledby="modalFinalizarTitulo">
+    <h1 id="modalFinalizarTitulo">Confirmar envio da prova</h1>
+    <div id="modalResumoPendentes" class="modal-alerta" hidden></div>
+    <p>Após o envio, não será possível alterar suas respostas nem realizar uma nova tentativa com esta matrícula.</p>
+    <form method="dialog" class="modal-acoes">
+      <button type="submit" value="cancelar" class="btn-secundario" autofocus>Continuar revisando</button>
+      <button type="submit" value="confirmar" class="btn-confirmar">Finalizar e enviar</button>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      const CFG = window.AVALIACAO_CONFIG || {};
+      const API_URL = (CFG.API_URL || "").trim();
+      const DISCIPLINA = CFG.DISCIPLINA || "Análise de Sistemas";
+      const PAGINA_CAPA = CFG.PAGINA_CAPA || "index.html";
+
+      document.getElementById("topoDisciplina").textContent = DISCIPLINA;
+
+      /* =====================================================
+         SEGURANÇA DE EXIBIÇÃO
+      ===================================================== */
+      function escapar(texto) {
+        const div = document.createElement("div");
+        div.textContent = texto == null ? "" : String(texto);
+        return div.innerHTML;
+      }
+
+      /* =====================================================
+         VALIDAÇÃO DO ALUNO NO LOCALSTORAGE
+      ===================================================== */
+      const alunoSalvo = localStorage.getItem("aluno");
+      let aluno = null;
+      try {
+        aluno = alunoSalvo ? JSON.parse(alunoSalvo) : null;
+      } catch (_) {
+        aluno = null;
+      }
+
+      if (!aluno || !aluno.nome || !aluno.matricula || !aluno.turma || !aluno.avaliacao) {
+        localStorage.removeItem("aluno");
+        window.location.replace(PAGINA_CAPA);
+        return;
+      }
+
+      document.getElementById("dadosAluno").innerHTML =
+        "<span><strong>Aluno:</strong> " + escapar(aluno.nome) + "</span>" +
+        "<span><strong>Matrícula:</strong> " + escapar(aluno.matricula) + "</span>" +
+        "<span><strong>Turma:</strong> " + escapar(aluno.turma) + "</span>";
+
+      /* =====================================================
+         ESTADO DA PROVA
+      ===================================================== */
+      let prova = null;
+      let tempoRestante = 0;
+      let offsetRelogio = 0; // diferença entre relógio local e servidor
+      let intervaloCronometro = null;
+      let finalizando = false;
+      let filaSalvamentos = Promise.resolve();
+      const errosSalvamento = new Map(); // idQuestao -> resposta desejada
+
+      function mostrarErroGlobal(msg) {
+        const el = document.getElementById("erroGlobal");
+        if (!msg) {
+          el.textContent = "";
+          el.className = "banner-erro-global";
+          return;
+        }
+        el.textContent = msg;
+        el.className = "banner-erro-global visivel";
+      }
+
+      async function requisitarApi(params) {
+        if (!API_URL || API_URL.includes("COLE_AQUI")) {
+          throw new Error("URL do backend não configurada em config.js.");
+        }
+        const resposta = await fetch(API_URL + "?" + params.toString(), { cache: "no-store" });
+        if (!resposta.ok) {
+          throw new Error("Falha de comunicação com o servidor (HTTP " + resposta.status + ").");
+        }
+        return resposta.json();
+      }
+
+      /* =====================================================
+         PROGRESSO E MAPA DE QUESTÕES
+      ===================================================== */
+      function atualizarProgressoEMapa() {
+        if (!prova || !Array.isArray(prova.questoes)) return;
+        const total = prova.questoes.length;
+        let respondidas = 0;
+
+        prova.questoes.forEach((q, idx) => {
+          const marcada = document.querySelector(
+            'input[type="radio"][data-qid="' + CSS.escape(q.id) + '"]:checked'
+          );
+          const temResposta = Boolean(marcada || (q.resposta && q.resposta !== ""));
+          if (temResposta) respondidas++;
+
+          const chip = document.querySelector('.chip-q[data-indice="' + idx + '"]');
+          if (chip) {
+            chip.classList.toggle("erro", errosSalvamento.has(q.id));
+            chip.classList.toggle("respondida", temResposta && !errosSalvamento.has(q.id));
+          }
+        });
+
+        document.getElementById("textoProgresso").textContent =
+          respondidas + " de " + total + " respondidas";
+        const barra = document.getElementById("barraProgresso");
+        barra.max = Math.max(1, total);
+        barra.value = respondidas;
+      }
+
+      function quantidadeRespondida() {
+        if (!prova) return 0;
+        return prova.questoes.filter((q) => {
+          const marcada = document.querySelector(
+            'input[type="radio"][data-qid="' + CSS.escape(q.id) + '"]:checked'
+          );
+          return Boolean(marcada || (q.resposta && q.resposta !== ""));
+        }).length;
+      }
+
+      /* =====================================================
+         CARREGAR / RECUPERAR PROVA
+      ===================================================== */
+      async function carregarProva() {
+        try {
+          const parametros = new URLSearchParams({
+            acao: "iniciarProva",
+            nome: aluno.nome,
+            matricula: aluno.matricula,
+            turma: aluno.turma,
+            telefone: aluno.telefone || "",
+            autorizaWhatsapp: aluno.autorizaWhatsapp || "NAO",
+            email: aluno.email || "",
+            autorizaEmail: aluno.autorizaEmail || "NAO",
+            avaliacao: aluno.avaliacao,
+            t: Date.now()
+          });
+
+          const dados = await requisitarApi(parametros);
+
+          if (!dados.sucesso) {
+            if (dados.finalizada) {
+              mostrarProvaFinalizada();
+              return;
+            }
+            throw new Error(dados.mensagem || "Não foi possível carregar a prova.");
+          }
+
+          prova = dados;
+          if (Number.isFinite(Number(prova.agoraServidor))) {
+            offsetRelogio = Date.now() - Number(prova.agoraServidor);
+          } else {
+            offsetRelogio = 0;
+          }
+
+          document.getElementById("titulo").textContent = prova.avaliacao.nome;
+          exibirQuestoes(prova.questoes);
+          atualizarProgressoEMapa();
+          configurarCronometro();
+
+          document.getElementById("btnEnviar").style.display = "block";
+        } catch (erro) {
+          document.getElementById("questoes").innerHTML =
+            '<div id="mensagem">Erro ao carregar a prova: ' + escapar(erro.message) + "</div>";
+        }
+      }
+
+      /* =====================================================
+         EXIBIR QUESTÕES (A até E)
+      ===================================================== */
+      function exibirQuestoes(questoes) {
+        const container = document.getElementById("questoes");
+        const chipsContainer = document.getElementById("chipsQuestoes");
+        const nav = document.getElementById("navegador");
+
+        container.innerHTML = "";
+        chipsContainer.innerHTML = "";
+
+        questoes.forEach((questao, indice) => {
+          const idSeguro = "questao_bloco_" + indice;
+
+          // Chip de navegação rápida
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip-q";
+          chip.dataset.indice = String(indice);
+          chip.textContent = String(indice + 1);
+          chip.setAttribute("aria-label", "Ir para a questão " + (indice + 1));
+          chip.addEventListener("click", () => {
+            document.getElementById(idSeguro)?.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+          chipsContainer.appendChild(chip);
+
+          // Card da questão
+          const bloco = document.createElement("section");
+          bloco.className = "questao";
+          bloco.id = idSeguro;
+
+          const fieldset = document.createElement("fieldset");
+          const legend = document.createElement("legend");
+          legend.textContent = "Questão " + (indice + 1);
+          fieldset.appendChild(legend);
+
+          const pEnunciado = document.createElement("p");
+          pEnunciado.className = "enunciado";
+          pEnunciado.textContent = questao.enunciado || "";
+          fieldset.appendChild(pEnunciado);
+
+          if (questao.codigo && questao.codigo.trim() !== "") {
+            const pre = document.createElement("pre");
+            pre.className = "codigo";
+            pre.textContent = questao.codigo;
+            fieldset.appendChild(pre);
+          }
+
+          for (const letra of ["A", "B", "C", "D", "E"]) {
+            const texto = questao.alternativas?.[letra];
+            if (!texto || texto.trim() === "") continue;
+
+            const label = document.createElement("label");
+            label.className = "alternativa";
+
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = "questao_idx_" + indice;
+            input.value = letra;
+            input.dataset.qid = questao.id;
+            if (questao.resposta === letra) {
+              input.checked = true;
+            }
+
+            input.addEventListener("change", function () {
+              questao.resposta = this.value;
+              atualizarProgressoEMapa();
+              salvarResposta(questao.id, this.value);
+            });
+
+            const spanTexto = document.createElement("span");
+            spanTexto.className = "alternativa-texto";
+            const strong = document.createElement("strong");
+            strong.textContent = letra + ") ";
+            spanTexto.appendChild(strong);
+            spanTexto.appendChild(document.createTextNode(texto));
+
+            label.appendChild(input);
+            label.appendChild(spanTexto);
+            fieldset.appendChild(label);
+          }
+
+          const statusDiv = document.createElement("div");
+          statusDiv.className = "status-resposta" + (questao.resposta ? " salva" : "");
+          statusDiv.dataset.statusQid = questao.id;
+          statusDiv.textContent = questao.resposta ? "✓ Resposta salva." : "";
+          fieldset.appendChild(statusDiv);
+
+          bloco.appendChild(fieldset);
+          container.appendChild(bloco);
+        });
+
+        nav.style.display = questoes.length > 0 ? "block" : "none";
+      }
+
+      /* =====================================================
+         SALVAR RESPOSTA EM FILA SEQUENCIAL
+      ===================================================== */
+      function obterElementoStatus(idQuestao) {
+        return document.querySelector('[data-status-qid="' + CSS.escape(idQuestao) + '"]');
+      }
+
+      function salvarResposta(idQuestao, respostaAluno) {
+        if (finalizando) return Promise.resolve();
+        const status = obterElementoStatus(idQuestao);
+        if (status) {
+          status.className = "status-resposta";
+          status.textContent = "Aguardando salvamento...";
+        }
+
+        filaSalvamentos = filaSalvamentos.catch(() => {}).then(async () => {
+          try {
+            await salvarRespostaNoServidor(idQuestao, respostaAluno);
+            errosSalvamento.delete(idQuestao);
+            if (errosSalvamento.size === 0) mostrarErroGlobal("");
+          } catch (erro) {
+            errosSalvamento.set(idQuestao, respostaAluno);
+            mostrarErroGlobal(
+              "Algumas respostas tiveram falha ao salvar. Verifique as questões marcadas em vermelho no mapa antes de finalizar."
+            );
+            throw erro;
+          } finally {
+            atualizarProgressoEMapa();
+          }
+        });
+
+        return filaSalvamentos;
+      }
+
+      async function salvarRespostaNoServidor(idQuestao, respostaAluno) {
+        if (!prova || !prova.idProva) return;
+        const status = obterElementoStatus(idQuestao);
+        if (status) {
+          status.className = "status-resposta";
+          status.textContent = "Salvando...";
+        }
+
+        try {
+          const parametros = new URLSearchParams({
+            acao: "salvarResposta",
+            idProva: prova.idProva,
+            questao: idQuestao,
+            resposta: respostaAluno,
+            t: Date.now()
+          });
+
+          const dados = await requisitarApi(parametros);
+          if (!dados.sucesso) {
+            throw new Error(dados.mensagem || "Erro ao registrar resposta.");
+          }
+
+          if (status) {
+            status.className = "status-resposta salva";
+            status.textContent = "✓ Resposta salva.";
+          }
+        } catch (erro) {
+          if (status) {
+            status.className = "status-resposta erro";
+            status.textContent = "⚠ Falha ao salvar: " + erro.message;
+          }
+          throw erro;
+        }
+      }
+
+      async function reenviarRespostasComErro() {
+        const pendentes = [...errosSalvamento.entries()];
+        for (const [idQuestao, respostaAluno] of pendentes) {
+          try {
+            await salvarRespostaNoServidor(idQuestao, respostaAluno);
+            errosSalvamento.delete(idQuestao);
+          } catch (_) {
+            // Mantém no mapa de erros
+          }
+        }
+        atualizarProgressoEMapa();
+      }
+
+      /* =====================================================
+         CRONÔMETRO SINCRONIZADO COM O SERVIDOR
+      ===================================================== */
+      function agoraSincronizado() {
+        return Date.now() - offsetRelogio;
+      }
+
+      function configurarCronometro() {
+        if (intervaloCronometro) {
+          clearInterval(intervaloCronometro);
+          intervaloCronometro = null;
+        }
+
+        const inicio = Number(prova.inicio);
+        const tempoTotal = Number(prova.avaliacao.tempo) * 60;
+
+        const calcularRestante = () => {
+          const decorrido = Math.floor((agoraSincronizado() - inicio) / 1000);
+          return tempoTotal - decorrido;
+        };
+
+        tempoRestante = calcularRestante();
+        if (tempoRestante <= 0) {
+          tempoRestante = 0;
+          atualizarCronometro();
+          finalizarProva(true);
+          return;
+        }
+
+        atualizarCronometro();
+        intervaloCronometro = setInterval(() => {
+          tempoRestante = calcularRestante();
+          if (tempoRestante <= 0) {
+            tempoRestante = 0;
+            atualizarCronometro();
+            clearInterval(intervaloCronometro);
+            intervaloCronometro = null;
+            finalizarProva(true);
+            return;
+          }
+          atualizarCronometro();
+        }, 1000);
+      }
+
+      function atualizarCronometro() {
+        const valor = Math.max(0, tempoRestante);
+        const horas = Math.floor(valor / 3600);
+        const minutos = Math.floor((valor % 3600) / 60);
+        const segundos = valor % 60;
+
+        const el = document.getElementById("cronometro");
+        const formatado =
+          String(horas).padStart(2, "0") + ":" +
+          String(minutos).padStart(2, "0") + ":" +
+          String(segundos).padStart(2, "0");
+
+        const urgente = valor <= 300;
+        el.classList.toggle("urgente", urgente);
+        el.textContent = (urgente ? "⏰ " : "") + formatado;
+      }
+
+      /* =====================================================
+         MODAL NATIVO DE CONFIRMAÇÃO (<dialog>)
+      ===================================================== */
+      const modalFinalizar = document.getElementById("modalFinalizar");
+      const modalResumoPendentes = document.getElementById("modalResumoPendentes");
+
+      document.getElementById("btnEnviar").addEventListener("click", () => {
+        if (finalizando || !prova) return;
+        if (tempoRestante <= 0) {
+          finalizarProva(true);
+          return;
+        }
+        const total = prova.questoes.length;
+        const respondidas = quantidadeRespondida();
+        const faltantes = total - respondidas;
+
+        if (faltantes > 0) {
+          modalResumoPendentes.textContent =
+            `Atenção: você respondeu ${respondidas} de ${total} questões (${faltantes} sem resposta).`;
+          modalResumoPendentes.hidden = false;
+        } else {
+          modalResumoPendentes.textContent = "";
+          modalResumoPendentes.hidden = true;
+        }
+
+        modalFinalizar.showModal();
+      });
+
+      modalFinalizar.addEventListener("close", () => {
+        const escolha = modalFinalizar.returnValue;
+        modalFinalizar.returnValue = "";
+        if (escolha === "confirmar") {
+          finalizarProva(false);
+        }
+      });
+
+      /* =====================================================
+         FINALIZAR PROVA
+      ===================================================== */
+      async function finalizarProva(automatico) {
+        if (finalizando || !prova) return;
+        finalizando = true;
+        mostrarErroGlobal("");
+
+        if (modalFinalizar.open) modalFinalizar.close();
+
+        document.querySelectorAll('.questao input[type="radio"]').forEach((el) => {
+          el.disabled = true;
+        });
+
+        if (intervaloCronometro) {
+          clearInterval(intervaloCronometro);
+          intervaloCronometro = null;
+        }
+
+        const botao = document.getElementById("btnEnviar");
+        if (botao) {
+          botao.disabled = true;
+          botao.textContent = automatico ? "Tempo encerrado. Enviando prova..." : "Enviando prova...";
+        }
+
+        try {
+          await filaSalvamentos.catch(() => {});
+
+          if (errosSalvamento.size > 0 && !automatico) {
+            if (botao) botao.textContent = "Reenviando respostas pendentes...";
+            await reenviarRespostasComErro();
+            if (errosSalvamento.size > 0) {
+              throw new Error(
+                "Ainda há respostas que não puderam ser salvas. Verifique sua conexão e tente novamente."
+              );
+            }
+          }
+
+          if (botao) {
+            botao.textContent = automatico ? "Tempo encerrado. Finalizando..." : "Finalizando prova...";
+          }
+
+          const parametros = new URLSearchParams({
+            acao: "finalizarProva",
+            idProva: prova.idProva,
+            t: Date.now()
+          });
+
+          const dados = await requisitarApi(parametros);
+          if (!dados.sucesso) {
+            if (dados.finalizada) {
+              mostrarProvaFinalizada();
+              return;
+            }
+            throw new Error(dados.mensagem || "Não foi possível finalizar a prova.");
+          }
+
+          localStorage.removeItem("aluno");
+          document.body.innerHTML = `
+            <main class="tela-final">
+              <h1>Prova enviada com sucesso</h1>
+              <p>Suas respostas da disciplina de <strong>${escapar(DISCIPLINA)}</strong> foram registradas.</p>
+              <p>O resultado será divulgado posteriormente pelo professor. Você já pode fechar esta página.</p>
+            </main>
+          `;
+        } catch (erro) {
+          finalizando = false;
+          document.querySelectorAll('.questao input[type="radio"]').forEach((el) => {
+            el.disabled = tempoRestante <= 0;
+          });
+
+          mostrarErroGlobal("Não foi possível enviar a prova: " + erro.message);
+
+          if (botao) {
+            botao.disabled = false;
+            botao.textContent = tempoRestante > 0
+              ? "Finalizar e enviar prova"
+              : "Tentar finalizar novamente";
+            botao.style.display = "block";
+          }
+
+          if (tempoRestante > 0 && !intervaloCronometro) {
+            configurarCronometro();
+          }
+        }
+      }
+
+      function mostrarProvaFinalizada() {
+        localStorage.removeItem("aluno");
+        document.body.innerHTML = `
+          <main class="tela-final">
+            <h1>Avaliação já realizada</h1>
+            <p>Esta matrícula já concluiu esta avaliação de <strong>${escapar(DISCIPLINA)}</strong>.</p>
+            <p>Em caso de dúvida, procure o professor responsável.</p>
+          </main>
+        `;
+      }
+
+      carregarProva();
+    })();
+  </script>
+</body>
+</html>
