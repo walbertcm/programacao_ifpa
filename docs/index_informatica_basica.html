@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Avaliação Online — Informática Básica</title>
+  <style>
+    :root {
+      --cor-primaria: #0f3d66;
+      --cor-primaria-hover: #0a2d4d;
+      --cor-destaque: #1769aa;
+      --cor-fundo: #f3f6fa;
+      --cor-superficie: #ffffff;
+      --cor-borda: #cbd5e1;
+      --cor-borda-campo: #64748b;
+      --cor-texto: #0f172a;
+      --cor-texto-sec: #475569;
+      --cor-erro: #b91c1c;
+      --cor-erro-bg: #fef2f2;
+      --cor-sucesso: #15803d;
+      --cor-aviso-bg: #fffbeb;
+      --cor-aviso-borda: #f59e0b;
+      --raio: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--cor-fundo);
+      color: var(--cor-texto);
+      line-height: 1.55;
+    }
+
+    .faixa-topo {
+      background: linear-gradient(135deg, var(--cor-primaria), var(--cor-destaque));
+      color: #ffffff;
+      padding: 2rem 1.25rem 3.5rem;
+    }
+
+    .faixa-topo-inner {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .badge-instituicao {
+      display: inline-block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-block-end: 0.75rem;
+    }
+
+    .faixa-topo h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      line-height: 1.2;
+    }
+
+    .subtitulo {
+      margin: 0;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .container {
+      max-width: 780px;
+      margin: -2rem auto 2.5rem;
+      padding: 0 1rem;
+    }
+
+    .card {
+      background: var(--cor-superficie);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--raio);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      padding: clamp(1.25rem, 3vw, 2.25rem);
+    }
+
+    .resumo-prova {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+      margin-block-end: 1.5rem;
+    }
+
+    .resumo-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+    }
+
+    .resumo-rotulo {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--cor-texto-sec);
+    }
+
+    .resumo-valor {
+      display: block;
+      margin-block-start: 0.2rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--cor-primaria);
+    }
+
+    .orientacoes {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-inline-start: 4px solid var(--cor-destaque);
+      border-radius: 8px;
+      padding: 1.1rem 1.25rem;
+      margin-block-end: 1.75rem;
+      font-size: 0.9375rem;
+    }
+
+    .orientacoes h2 {
+      font-size: 1.05rem;
+      margin: 0 0 0.65rem;
+      color: var(--cor-primaria);
+    }
+
+    .orientacoes ul {
+      margin: 0.5rem 0 0;
+      padding-inline-start: 1.25rem;
+    }
+
+    .orientacoes li {
+      margin-block-end: 0.45rem;
+    }
+
+    .aviso-atencao {
+      margin-block-start: 0.9rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--cor-aviso-bg);
+      border: 1px solid var(--cor-aviso-borda);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .banner-status {
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      margin-block-end: 1.25rem;
+      font-size: 0.9375rem;
+      display: none;
+    }
+
+    .banner-status.visivel {
+      display: block;
+    }
+
+    .banner-status.erro {
+      background: var(--cor-erro-bg);
+      border: 1px solid #fca5a5;
+      color: var(--cor-erro);
+    }
+
+    .banner-status.info {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+    }
+
+    fieldset {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1.15rem 1.25rem 1.25rem;
+      margin: 0 0 1.5rem;
+    }
+
+    legend {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--cor-primaria);
+      padding: 0 0.45rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      margin-block-end: 1.25rem;
+    }
+
+    .field:last-child {
+      margin-block-end: 0;
+    }
+
+    .field > label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-block-end: 0.25rem;
+    }
+
+    .obrigatorio {
+      color: var(--cor-erro);
+      margin-inline-start: 0.15rem;
+    }
+
+    .hint {
+      display: block;
+      color: var(--cor-texto-sec);
+      font-size: 0.85rem;
+      margin-block-end: 0.35rem;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"] {
+      width: 100%;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      min-height: 48px;
+      padding: 0.65rem 0.85rem;
+      border: 1.5px solid var(--cor-borda-campo);
+      border-radius: 7px;
+      background: #ffffff;
+      color: var(--cor-texto);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    @media (pointer: coarse) {
+      input[type="text"],
+      input[type="tel"],
+      input[type="email"] {
+        min-height: 52px;
+      }
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--cor-destaque);
+      outline-offset: 2px;
+    }
+
+    :is(input:user-invalid, input.user-invalid-fallback) {
+      border-color: var(--cor-erro);
+      background-color: var(--cor-erro-bg);
+    }
+
+    input:user-valid {
+      border-color: var(--cor-sucesso);
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--cor-erro);
+      font-size: 0.875rem;
+      margin-block-start: 0.35rem;
+      font-weight: 500;
+    }
+
+    :is(input:user-invalid, input.user-invalid-fallback) + .error-msg {
+      display: block;
+    }
+
+    .checkbox-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      margin-block-start: 0.5rem;
+      margin-block-end: 1.15rem;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .checkbox-wrap:last-child {
+      margin-block-end: 0;
+    }
+
+    .checkbox-wrap input[type="checkbox"] {
+      width: 1.25rem;
+      height: 1.25rem;
+      margin-block-start: 0.15rem;
+      flex-shrink: 0;
+      accent-color: var(--cor-primaria);
+      cursor: pointer;
+    }
+
+    .checkbox-wrap label {
+      font-weight: 400;
+      cursor: pointer;
+      color: var(--cor-texto-sec);
+    }
+
+    .btn-primario {
+      width: 100%;
+      min-height: 52px;
+      padding: 0.85rem 1.25rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--cor-primaria);
+      color: #ffffff;
+      font: inherit;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primario:hover:not(:disabled) {
+      background: var(--cor-primaria-hover);
+    }
+
+    .btn-primario:disabled {
+      background: #94a3b8;
+      cursor: wait;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="faixa-topo">
+    <div class="faixa-topo-inner">
+      <span class="badge-instituicao" id="badgeInstituicao">IFPA — Campus Bragança • Informática Básica</span>
+      <h1>Avaliação Online — <span id="tituloDisciplina">Informática Básica</span></h1>
+      <p class="subtitulo" id="nomeAvaliacao">Carregando informações da avaliação...</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card">
+
+      <div id="mensagem" class="banner-status" role="status" aria-live="polite"></div>
+
+      <section class="resumo-prova" aria-label="Resumo da avaliação">
+        <div class="resumo-item">
+          <span class="resumo-rotulo">Disciplina</span>
+          <span class="resumo-valor" id="resumoDisciplina">Informática Básica</span>
+        </div>
+        <div class="resumo-item">
+          <span class="resumo-rotulo">Total de questões</span>
+          <span class="resumo-valor" id="quantidadeQuestoes">—</span>
+        </div>
+        <div class="resumo-item">
+          <span class="resumo-rotulo">Tempo máximo</span>
+          <span class="resumo-valor" id="tempoProva">—</span>
+        </div>
+      </section>
+
+      <section class="orientacoes" aria-labelledby="tituloOrientacoes">
+        <h2 id="tituloOrientacoes">Orientações da Avaliação</h2>
+        <p>
+          Esta avaliação verifica os conhecimentos desenvolvidos na disciplina de
+          <strong id="textoDisciplina">Informática Básica</strong>.
+        </p>
+        <ul>
+          <li>A avaliação é <strong>individual</strong> e possui <strong>apenas uma tentativa</strong> por matrícula.</li>
+          <li>Cada questão possui <strong>apenas uma alternativa correta</strong>.</li>
+          <li>Suas respostas são <strong>salvas automaticamente</strong> a cada marcação.</li>
+          <li>Se a página for fechada ou recarregada acidentalmente, acesse novamente com a <strong>mesma matrícula</strong> para retomar exatamente de onde parou, mantendo o tempo restante.</li>
+          <li>Ao concluir, clique em <strong>Finalizar e enviar prova</strong>. Ao término do tempo, o envio é feito automaticamente.</li>
+          <li>A nota e o gabarito não são exibidos imediatamente após o envio; o professor liberará o resultado posteriormente.</li>
+        </ul>
+        <p class="aviso-atencao">
+          <strong>Atenção:</strong> verifique seus dados de identificação (especialmente a matrícula) antes de iniciar.
+        </p>
+      </section>
+
+      <form id="formAluno" aria-labelledby="tituloForm" novalidate>
+        <h2 id="tituloForm" class="visually-hidden">Identificação do estudante</h2>
+
+        <fieldset>
+          <legend>Dados obrigatórios do estudante</legend>
+
+          <div class="field">
+            <label for="nome">Nome completo <span class="obrigatorio" aria-hidden="true">*</span></label>
+            <span id="nome-hint" class="hint">Informe seu nome completo conforme o registro acadêmico.</span>
+            <input
+              type="text"
+              id="nome"
+              name="nome"
+              required
+              minlength="3"
+              autocomplete="name"
+              enterkeyhint="next"
+              aria-describedby="nome-hint"
+              data-error="nome-error"
+            >
+            <div id="nome-error" class="error-msg">
+              <span role="img" aria-label="Erro">⚠</span> Informe seu nome completo (mínimo de 3 caracteres).
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="matricula">Matrícula <span class="obrigatorio" aria-hidden="true">*</span></label>
+            <span id="matricula-hint" class="hint">Digite todos os dígitos da sua matrícula, inclusive zeros iniciais se houver.</span>
+            <input
+              type="text"
+              id="matricula"
+              name="matricula"
+              required
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="next"
+              aria-describedby="matricula-hint"
+              data-error="matricula-error"
+            >
+            <div id="matricula-error" class="error-msg">
+              <span role="img" aria-label="Erro">⚠</span> Informe sua matrícula para iniciar ou retomar a prova.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="turma">Turma <span class="obrigatorio" aria-hidden="true">*</span></label>
+            <span id="turma-hint" class="hint">Ex.: Gestão Ambiental 2026, Agroecologia 2026 ou ADS 2026.1.</span>
+            <input
+              type="text"
+              id="turma"
+              name="turma"
+              required
+              autocomplete="organization"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="next"
+              aria-describedby="turma-hint"
+              data-error="turma-error"
+            >
+            <div id="turma-error" class="error-msg">
+              <span role="img" aria-label="Erro">⚠</span> Informe sua turma.
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Recebimento do resultado (opcional)</legend>
+
+          <div class="field">
+            <label for="email">E-mail para receber o resultado</label>
+            <span id="email-hint" class="hint">Formato: aluno@exemplo.com (opcional).</span>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="next"
+              aria-describedby="email-hint"
+              data-error="email-error"
+            >
+            <div id="email-error" class="error-msg">
+              <span role="img" aria-label="Erro">⚠</span> Informe um e-mail válido no formato aluno@exemplo.com.
+            </div>
+          </div>
+
+          <div class="checkbox-wrap">
+            <input type="checkbox" id="autorizaEmail" name="autorizaEmail">
+            <label for="autorizaEmail">
+              Autorizo o envio do resultado desta avaliação para o e-mail informado. Esta autorização é opcional e não interfere na realização da prova.
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="telefone">WhatsApp (DDD + número)</label>
+            <span id="telefone-hint" class="hint">Formato: (91) 99999-9999 (opcional).</span>
+            <input
+              type="tel"
+              id="telefone"
+              name="telefone"
+              inputmode="tel"
+              autocomplete="tel"
+              maxlength="20"
+              enterkeyhint="done"
+              aria-describedby="telefone-hint"
+              data-error="telefone-error"
+            >
+            <div id="telefone-error" class="error-msg">
+              <span role="img" aria-label="Erro">⚠</span> Informe um WhatsApp válido com DDD (10 ou 11 dígitos, ex.: 91 99999-9999).
+            </div>
+          </div>
+
+          <div class="checkbox-wrap">
+            <input type="checkbox" id="autorizaWhatsapp" name="autorizaWhatsapp">
+            <label for="autorizaWhatsapp">
+              Autorizo o IFPA a enviar o resultado desta avaliação para o número de WhatsApp informado. Esta autorização é opcional.
+            </label>
+          </div>
+        </fieldset>
+
+        <button type="submit" id="botaoIniciar" class="btn-primario">
+          Iniciar prova
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <script src="config_informatica_basica.js"></script>
+  <script>
+    const CFG = window.AVALIACAO_CONFIG || {};
+    const API_URL = (CFG.API_URL || "").trim();
+    const DISCIPLINA = CFG.DISCIPLINA || "Informática Básica";
+    const INSTITUICAO = CFG.INSTITUICAO || "IFPA — Campus Bragança";
+    const PAGINA_PROVA = CFG.PAGINA_PROVA || "prova_informatica_basica.html";
+    const CHAVE_STORAGE = CFG.CHAVE_STORAGE || "aluno_informatica_basica";
+
+    document.getElementById("badgeInstituicao").textContent = `${INSTITUICAO} • ${DISCIPLINA}`;
+    document.getElementById("tituloDisciplina").textContent = DISCIPLINA;
+    document.getElementById("resumoDisciplina").textContent = DISCIPLINA;
+    document.getElementById("textoDisciplina").textContent = DISCIPLINA;
+
+    let avaliacao = null;
+    let carregandoAvaliacao = true;
+
+    function mostrarMensagem(texto, erro = false) {
+      const el = document.getElementById("mensagem");
+      if (!texto) {
+        el.textContent = "";
+        el.className = "banner-status";
+        return;
+      }
+      el.textContent = texto;
+      el.className = "banner-status visivel " + (erro ? "erro" : "info");
+    }
+
+    function normalizarTelefone(valor) {
+      const digitos = String(valor || "").replace(/\D/g, "");
+      if (!digitos) return "";
+      const comDdi = (digitos.startsWith("55") && digitos.length >= 12) ? digitos : "55" + digitos;
+      return /^55\d{10,11}$/.test(comDdi) ? comDdi : null;
+    }
+
+    /* =====================================================
+       SINCRONIZAÇÃO DE ARIA-INVALID E VALIDAÇÃO APÓS INTERAÇÃO
+    ===================================================== */
+    const linkError = (el, shown) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute("aria-describedby") || "")
+        .split(/\s+/)
+        .filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+      else el.removeAttribute("aria-describedby");
+    };
+
+    const announcer = document.createElement("div");
+    announcer.setAttribute("aria-live", "polite");
+    announcer.classList.add("visually-hidden");
+    document.body.append(announcer);
+    let announceTimer;
+    let announcedField;
+
+    const spokenText = (node) => {
+      const copy = node.cloneNode(true);
+      copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+      copy.querySelectorAll('[role="img"][aria-label]').forEach((n) => n.replaceWith(`${n.getAttribute("aria-label")}: `));
+      return copy.textContent.replace(/\s+/g, " ").trim();
+    };
+
+    const announceError = (el) => {
+      const error = document.getElementById(el.dataset.error);
+      if (!error) return;
+      const label = el.labels?.[0] ? `${spokenText(el.labels[0])}: ` : "";
+      clearTimeout(announceTimer);
+      announcer.textContent = "";
+      announcedField = el;
+      announceTimer = setTimeout(() => {
+        announcer.textContent = label + spokenText(error);
+      }, 450);
+    };
+
+    const flagged = new WeakSet();
+    const announced = new WeakSet();
+    const suportaUserInvalid = CSS.supports("selector(:user-invalid)");
+
+    function atualizarValidadeCustomizada(el) {
+      if (el.id === "telefone") {
+        const valor = el.value.trim();
+        const autorizaWa = document.getElementById("autorizaWhatsapp").checked;
+        if (autorizaWa && !valor) {
+          el.setCustomValidity("Informe seu WhatsApp ou desmarque a autorização de envio.");
+        } else if (valor && normalizarTelefone(valor) === null) {
+          el.setCustomValidity("Informe um telefone válido com DDD.");
+        } else {
+          el.setCustomValidity("");
+        }
+      } else if (el.id === "email") {
+        const valor = el.value.trim();
+        const autorizaEmail = document.getElementById("autorizaEmail").checked;
+        if (autorizaEmail && !valor) {
+          el.setCustomValidity("Informe seu e-mail ou desmarque a autorização de envio.");
+        } else if (valor && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor)) {
+          el.setCustomValidity("Informe um e-mail válido.");
+        } else {
+          el.setCustomValidity("");
+        }
+      } else if (el.id === "nome" || el.id === "matricula" || el.id === "turma") {
+        if (!el.value.trim()) {
+          el.setCustomValidity("Campo obrigatório.");
+        } else {
+          el.setCustomValidity("");
+        }
+      }
+    }
+
+    function syncAria(el, announce = false, forceFallbackCheck = false) {
+      if (!el.matches?.('input[type="text"], input[type="tel"], input[type="email"]')) return;
+      atualizarValidadeCustomizada(el);
+      let invalid;
+      if (suportaUserInvalid) {
+        invalid = el.matches(":user-invalid") || (forceFallbackCheck && !el.validity.valid);
+        el.classList.toggle("user-invalid-fallback", forceFallbackCheck && !el.validity.valid);
+      } else {
+        invalid = forceFallbackCheck ? !el.validity.valid : el.classList.contains("user-invalid-fallback");
+        if (forceFallbackCheck) {
+          el.classList.toggle("user-invalid-fallback", invalid);
+        }
+      }
+
+      if (invalid) {
+        if (announce && !announced.has(el)) {
+          announceError(el);
+          announced.add(el);
+        }
+        el.setAttribute("aria-invalid", "true");
+        linkError(el, true);
+        flagged.add(el);
+      } else if (flagged.has(el) || el.getAttribute("aria-invalid") !== "true") {
+        el.setAttribute("aria-invalid", "false");
+        el.classList.remove("user-invalid-fallback");
+        linkError(el, false);
+        flagged.delete(el);
+        announced.delete(el);
+        if (announcedField === el) {
+          clearTimeout(announceTimer);
+          announcer.textContent = "";
+        }
+      }
+    }
+
+    const form = document.getElementById("formAluno");
+    form.querySelectorAll('input[type="text"], input[type="tel"], input[type="email"]').forEach((el) => {
+      el.setAttribute("aria-invalid", "false");
+    });
+
+    form.addEventListener("blur", (e) => {
+      if (e.target.matches?.('input[type="text"], input[type="tel"], input[type="email"]')) {
+        syncAria(e.target, true, !suportaUserInvalid);
+      }
+    }, true);
+
+    form.addEventListener("input", (e) => {
+      if (e.target.matches?.('input[type="text"], input[type="tel"], input[type="email"]')) {
+        atualizarValidadeCustomizada(e.target);
+        if (e.target.getAttribute("aria-invalid") === "true" || e.target.classList.contains("user-invalid-fallback")) {
+          syncAria(e.target, false, !e.target.validity.valid);
+        }
+      }
+    });
+
+    document.getElementById("autorizaEmail").addEventListener("change", () => {
+      const emailEl = document.getElementById("email");
+      atualizarValidadeCustomizada(emailEl);
+      if (document.getElementById("autorizaEmail").checked && !emailEl.value.trim()) {
+        syncAria(emailEl, true, true);
+      } else {
+        syncAria(emailEl, false, false);
+      }
+    });
+
+    document.getElementById("autorizaWhatsapp").addEventListener("change", () => {
+      const telEl = document.getElementById("telefone");
+      atualizarValidadeCustomizada(telEl);
+      if (document.getElementById("autorizaWhatsapp").checked && !telEl.value.trim()) {
+        syncAria(telEl, true, true);
+      } else {
+        syncAria(telEl, false, false);
+      }
+    });
+
+    /* =====================================================
+       CARREGAR AVALIAÇÃO ATIVA
+    ===================================================== */
+    async function carregarAvaliacao() {
+      if (!API_URL || API_URL.includes("COLE_AQUI")) {
+        carregandoAvaliacao = false;
+        document.getElementById("nomeAvaliacao").textContent = "Aguardando configuração do backend";
+        mostrarMensagem(
+          "Configuração pendente: implante o arquivo codigo_informatica_basica.gs como App da Web no Google Apps Script e cole a URL /exec em config_informatica_basica.js.",
+          true
+        );
+        return;
+      }
+
+      try {
+        const resposta = await fetch(API_URL + "?acao=avaliacao&t=" + Date.now(), { cache: "no-store" });
+        if (!resposta.ok) throw new Error("Falha HTTP " + resposta.status);
+        const dados = await resposta.json();
+        if (!dados.sucesso || !dados.avaliacao) {
+          throw new Error(dados.mensagem || "Nenhuma avaliação ativa no momento.");
+        }
+
+        avaliacao = dados.avaliacao;
+        const total = Number(
+          avaliacao.total ?? Object.values(avaliacao.quantidade || {}).reduce((s, n) => s + Number(n || 0), 0)
+        );
+        const tempo = Number(avaliacao.tempo);
+        if (!(total > 0 && tempo > 0)) {
+          throw new Error("Quantidade de questões ou tempo inválido na configuração da avaliação.");
+        }
+
+        document.getElementById("nomeAvaliacao").textContent = `${avaliacao.nome} — ${tempo} minutos`;
+        document.getElementById("quantidadeQuestoes").textContent = `${total} questões`;
+        document.getElementById("tempoProva").textContent = `${tempo} minutos`;
+        mostrarMensagem("");
+      } catch (erro) {
+        document.getElementById("nomeAvaliacao").textContent = "Avaliação indisponível";
+        mostrarMensagem("Não foi possível carregar a avaliação: " + erro.message, true);
+        console.error(erro);
+      } finally {
+        carregandoAvaliacao = false;
+      }
+    }
+
+    /* =====================================================
+       ENVIO DO FORMULÁRIO
+    ===================================================== */
+    form.addEventListener("submit", function (evento) {
+      evento.preventDefault();
+
+      if (carregandoAvaliacao) {
+        mostrarMensagem("Aguarde o carregamento dos dados da avaliação.", false);
+        return;
+      }
+
+      if (!avaliacao) {
+        mostrarMensagem("Nenhuma avaliação ativa foi carregada. Recarregue a página ou contate o professor.", true);
+        return;
+      }
+
+      const campos = [...form.querySelectorAll('input[type="text"], input[type="tel"], input[type="email"]')];
+      let primeiroInvalido = null;
+      for (const campo of campos) {
+        atualizarValidadeCustomizada(campo);
+        if (!campo.validity.valid) {
+          announced.add(campo);
+          syncAria(campo, false, true);
+          if (!primeiroInvalido) primeiroInvalido = campo;
+        } else {
+          syncAria(campo, false, false);
+        }
+      }
+
+      if (primeiroInvalido) {
+        mostrarMensagem("Corrija os campos destacados antes de iniciar a prova.", true);
+        primeiroInvalido.focus();
+        return;
+      }
+
+      const telefoneNormalizado = normalizarTelefone(document.getElementById("telefone").value.trim()) || "";
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const autorizaWhatsapp = document.getElementById("autorizaWhatsapp").checked;
+      const autorizaEmail = document.getElementById("autorizaEmail").checked;
+
+      const aluno = {
+        nome: document.getElementById("nome").value.trim(),
+        matricula: document.getElementById("matricula").value.trim(),
+        turma: document.getElementById("turma").value.trim(),
+        telefone: telefoneNormalizado,
+        autorizaWhatsapp: autorizaWhatsapp ? "SIM" : "NAO",
+        email: email,
+        autorizaEmail: autorizaEmail ? "SIM" : "NAO",
+        avaliacao: avaliacao.id
+      };
+
+      const botao = document.getElementById("botaoIniciar");
+      botao.disabled = true;
+      botao.textContent = "Preparando prova...";
+
+      localStorage.setItem(CHAVE_STORAGE, JSON.stringify(aluno));
+      mostrarMensagem("Dados registrados. Redirecionando para a prova...", false);
+      window.location.href = PAGINA_PROVA;
+    });
+
+    carregarAvaliacao();
+  </script>
+</body>
+</html>
