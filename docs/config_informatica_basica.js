@@ -5,7 +5,7 @@
  * a URL abaixo permanece a mesma. Se criar uma nova implantação, substitua aqui.
  */
 window.AVALIACAO_CONFIG = {
-  API_URL: "https://script.google.com/macros/s/AKfycbyr8xwzyC4xmFVUSckbkKUKAQLSfWHmlDGiWdZUVVym7-IS3alSNLwziGcqd3tuDhp1SA/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbxO9-oelWYMJ-LwmVFJIQoSVkZXQp82-4h2Z3f3_b8FIZzRT7kF-NJTKY-GqXj5OcOHeA/exec",
   DISCIPLINA: "Informática Básica",
   INSTITUICAO: "IFPA — Campus Bragança",
   PAGINA_CAPA: "index_informatica_basica.html",
